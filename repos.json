@@ -1,0 +1,138 @@
+{
+  "site": {
+    "host": "teebee1337.github.io",
+    "origin": "teebee1337",
+    "label": "teebee1337",
+    "suite": "stable",
+    "version": "1.0",
+    "codename": "ios",
+    "components": "main",
+    "description": "iOS jailbreak tweaks by teebee1337 (WAImmortal, TWImmortal, DimTarsier)",
+    "support_url": "https://buymeacoffee.com/turkbro"
+  },
+  "sources": [
+    {
+      "repo": "teebee1337/WAImmortal",
+      "packages": [
+        "com.turkbro.waimmortal",
+        "com.turkbro.waimmortal.lite"
+      ]
+    },
+    {
+      "repo": "teebee1337/TWImmortal",
+      "packages": [
+        "com.turkbro.twimmortal"
+      ]
+    },
+    {
+      "repo": "teebee1337/DimTarsier",
+      "packages": [
+        "com.tb.dimtarsier"
+      ]
+    }
+  ],
+  "packages": {
+    "com.turkbro.waimmortal": {
+      "name": "WAImmortal",
+      "tagline": "WhatsApp iOS deprecation bypass & full privacy/UI suite",
+      "tint": "#25D366",
+      "repo": "teebee1337/WAImmortal",
+      "compatibility": "iOS 14.0+ (rootful & rootless)",
+      "license": "MIT",
+      "icon": "assets/icons/com.turkbro.waimmortal.png",
+      "banner": "assets/banners/com.turkbro.waimmortal.png",
+      "summary": "All-in-one tweak for WhatsApp Messenger and WhatsApp Business that bypasses iOS 14/15/16 deprecation cutoffs, login/re-registration blocks, unpatched iOS 17/18 security build blocks, expiration checks and multilingual OS update warnings, plus an in-app privacy, media and UI suite.",
+      "highlights": [
+        "Dual-layer OS/build spoofing keeps runtime APIs on your real iOS version while reporting patched iOS versions to WhatsApp servers.",
+        "Privacy controls: Anti-View-Once (with direct save), Anti-Revoke, Manual Blue Ticks, Ghost Status, Freeze Last Seen, Hide Typing and No Blue Mic.",
+        "Media & chat tools: Status Downloader, Save Profile Photos, Voice Note Exporter, Biometric Chat Lock, Call Confirm, Unlimited Pinned Chats and Forward Limit Bypass.",
+        "Interface cleanup: hide Meta AI button, Updates or Communities tabs, and move or hide Archived chats."
+      ],
+      "screenshots": [
+        {
+          "path": "assets/screenshots/waimmortal/firmware-spoofing.jpg",
+          "caption": "Firmware Spoofing Settings"
+        }
+      ]
+    },
+    "com.turkbro.waimmortal.lite": {
+      "name": "WAImmortal Lite",
+      "tagline": "Lightweight WhatsApp iOS deprecation & expiry bypass",
+      "tint": "#128C7E",
+      "repo": "teebee1337/WAImmortal",
+      "compatibility": "iOS 14.0+ (rootful & rootless)",
+      "license": "MIT",
+      "icon": "assets/icons/com.turkbro.waimmortal.lite.png",
+      "banner": "assets/banners/com.turkbro.waimmortal.lite.png",
+      "summary": "Lightweight edition of WAImmortal containing only the dual-layer OS/build spoof, deprecation/expiry bypass and OS update banner suppression for WhatsApp Messenger and WhatsApp Business. No UI changes and no settings menu, ideal alongside other WhatsApp tweaks.",
+      "highlights": [
+        "Bypasses iOS 14/15/16 deprecation cutoffs, login/re-registration OS blocks, unpatched iOS 17/18 security build blocks and expiration checks.",
+        "Keeps UIKit, Foundation and @available checks on your real iOS version to prevent crashes.",
+        "Suppresses OS update banners and alerts across WhatsApp languages with zero extra UI hooks.",
+        "Swaps cleanly with full WAImmortal via Conflicts/Replaces."
+      ],
+      "screenshots": []
+    },
+    "com.turkbro.twimmortal": {
+      "name": "TWImmortal",
+      "tagline": "Twitch update bypass, ad-block proxy, auto drops & QoL suite",
+      "tint": "#9146FF",
+      "repo": "teebee1337/TWImmortal",
+      "compatibility": "iOS 15.0+ (rootless)",
+      "license": "MIT",
+      "icon": "assets/icons/com.turkbro.twimmortal.png",
+      "banner": "assets/banners/com.turkbro.twimmortal.png",
+      "summary": "Keeps older Twitch versions alive on rootless iOS 15+ by suppressing forced app update and deprecation popups, combined with manifest-only HLS ad-block proxy routing, auto Drops/Channel Points claiming, chat & player declutter, slider sleep timer and PiP control.",
+      "highlights": [
+        "Blocks forced Twitch app update and deprecation popups on older iOS versions.",
+        "Manifest-only HLS ad-block proxy (Control D DoH or custom HTTP/HTTPS proxy) plus feed/headliner/VAST ad and Turbo upsell removal.",
+        "Auto-claim Drops and Channel Points, background audio playback, Audio-Only mode, PiP control and raid/autoplay blocking.",
+        "Slider sleep timer with optional SpringBoard screen lock on expire (respring after install to load TWImmortalSB)."
+      ],
+      "screenshots": [
+        {
+          "path": "assets/screenshots/twimmortal/ad-blocking.jpg",
+          "caption": "Ad-Blocking"
+        },
+        {
+          "path": "assets/screenshots/twimmortal/ad-block-proxy.jpg",
+          "caption": "Ad-Block Proxy"
+        },
+        {
+          "path": "assets/screenshots/twimmortal/chat-player.jpg",
+          "caption": "Chat & Player Clean-Up"
+        },
+        {
+          "path": "assets/screenshots/twimmortal/sleep-playback.jpg",
+          "caption": "Sleep & Playback"
+        },
+        {
+          "path": "assets/screenshots/twimmortal/automation-rewards.jpg",
+          "caption": "Automation & Rewards"
+        },
+        {
+          "path": "assets/screenshots/twimmortal/feed-stories.jpg",
+          "caption": "Feed & Stories Clean-Up"
+        }
+      ]
+    },
+    "com.tb.dimtarsier": {
+      "name": "DimTarsier",
+      "tagline": "1:1 native OLED pixel mesh dimmer, warm tint & Control Center toggle",
+      "tint": "#FF9500",
+      "repo": "teebee1337/DimTarsier",
+      "compatibility": "iOS 15.0+ (rootless & rootful)",
+      "license": "MIT",
+      "icon": "assets/icons/com.tb.dimtarsier.png",
+      "banner": "assets/banners/com.tb.dimtarsier.png",
+      "summary": "Dims OLED iPhone screens by switching real physical pixels completely off at 1:1 native resolution without shifting colors or adding haze to pure black. Includes pixel shifting, optional extra dimming and hardware RGB warm/amber/red tint, auto-triggers, per-app rules, clean screenshots and a Control Center module.",
+      "highlights": [
+        "12 native 1:1 OLED pixel mesh patterns plus No Mesh mode and periodic 1-pixel shifting for OLED care.",
+        "Hardware CABackdropLayer Warm, Amber and Deep Red color filters layered beneath optional extra dimming.",
+        "Control Center toggle with long-press Extra Dimming slider, Color Filter and customizable Mesh cycle buttons.",
+        "Auto-triggers for brightness threshold, night schedule, Reduce White Point, Night Shift, per-app rules, shake-to-disable and clean screenshots."
+      ],
+      "screenshots": []
+    }
+  }
+}
