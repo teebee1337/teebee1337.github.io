@@ -58,7 +58,7 @@
     "com.turkbro.waimmortal.lite": {
       "name": "WAImmortal Lite",
       "tagline": "Lightweight WhatsApp iOS deprecation & expiry bypass",
-      "tint": "#128C7E",
+      "tint": "#22C55E",
       "repo": "teebee1337/WAImmortal",
       "compatibility": "iOS 14.0+ (rootful & rootless)",
       "license": "MIT",
