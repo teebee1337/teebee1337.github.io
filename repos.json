@@ -78,11 +78,11 @@
       "tagline": "Twitch update bypass, ad-block proxy, auto drops & QoL suite",
       "tint": "#9146FF",
       "repo": "teebee1337/TWImmortal",
-      "compatibility": "iOS 15.0+ (rootless)",
+      "compatibility": "iOS 15.0+ (rootless & rootful)",
       "license": "MIT",
       "icon": "assets/icons/com.turkbro.twimmortal.png",
       "banner": "assets/banners/com.turkbro.twimmortal.png",
-      "summary": "Keeps older Twitch versions alive on rootless iOS 15+ by suppressing forced app update and deprecation popups, combined with manifest-only HLS ad-block proxy routing, auto Drops/Channel Points claiming, chat & player declutter, slider sleep timer and PiP control.",
+      "summary": "Keeps older Twitch versions alive on rootless and rootful iOS 15+ by suppressing forced app update and deprecation popups, combined with manifest-only HLS ad-block proxy routing, auto Drops/Channel Points claiming, chat & player declutter, slider sleep timer and PiP control.",
       "highlights": [
         "Blocks forced Twitch app update and deprecation popups on older iOS versions.",
         "Manifest-only HLS ad-block proxy (Control D DoH or custom HTTP/HTTPS proxy) plus feed/headliner/VAST ad and Turbo upsell removal.",

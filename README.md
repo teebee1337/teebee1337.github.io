@@ -6,7 +6,7 @@ Static APT repository for **Sileo**, **Zebra**, and **Cydia**, hosted on GitHub 
 
 - **WAImmortal** (`com.turkbro.waimmortal`) — rootless (`iphoneos-arm64`) & rootful (`iphoneos-arm`)
 - **WAImmortal Lite** (`com.turkbro.waimmortal.lite`) — rootless (`iphoneos-arm64`) & rootful (`iphoneos-arm`)
-- **TWImmortal** (`com.turkbro.twimmortal`) — rootless (`iphoneos-arm64`)
+- **TWImmortal** (`com.turkbro.twimmortal`) — rootless (`iphoneos-arm64`) & rootful (`iphoneos-arm`)
 - **DimTarsier** (`com.tb.dimtarsier`) — rootless (`iphoneos-arm64`) & rootful (`iphoneos-arm`)
 
 ## How Updates Work
