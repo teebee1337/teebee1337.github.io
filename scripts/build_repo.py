@@ -347,10 +347,7 @@ def build_web_depiction_html(site_cfg, pkg_id, meta, live_info):
     version = html.escape(live_info["version"])
     archs = sorted(live_info["archs"])
     arch_str = ", ".join(arch_label(a) for a in archs)
-    arch_badges = "".join(
-        f'<span class="pill arch" title="{html.escape(arch_label(a))}">{html.escape(a)}</span>'
-        for a in archs
-    )
+    arch_list = " &middot; ".join(f'<span class="mono">{html.escape(a)}</span>' for a in archs)
     highlights_html = "".join(
         f"<li>{html.escape(item)}</li>" for item in meta.get("highlights", [])
     )
@@ -366,10 +363,8 @@ def build_web_depiction_html(site_cfg, pkg_id, meta, live_info):
             for s in meta["screenshots"]
         )
         shots_html = (
-            f'<section class="card">'
-            f'<div class="section-head"><h2>Screenshots</h2><span class="section-meta">{len(meta["screenshots"])} preview{"s" if len(meta["screenshots"]) != 1 else ""}</span></div>'
-            f'<div class="shots">{shot_items}</div>'
-            f'</section>'
+            f'<h2 class="sec-label">Screenshots</h2>'
+            f'<section class="group pad"><div class="shots">{shot_items}</div></section>'
         )
 
     notes_html = render_markdown_basic(
@@ -380,11 +375,11 @@ def build_web_depiction_html(site_cfg, pkg_id, meta, live_info):
     )
     release_tag = live_info.get("release_tag") or f"v{live_info['version']}"
     release_date = live_info.get("release_date") or ""
-    release_meta = f"{release_tag} · {release_date}" if release_date else release_tag
+    release_heading = f"Latest Release ({release_tag}, {release_date})" if release_date else f"Latest Release ({release_tag})"
     repo_url = f"https://github.com/{meta['repo']}"
     support_url = site_cfg.get("support_url", "")
-    support_btn = (
-        f'<a class="btn secondary" href="{html.escape(support_url)}" target="_blank" rel="noopener">Buy Me a Coffee</a>'
+    support_row = (
+        f'<a class="row-link" href="{html.escape(support_url)}" target="_blank" rel="noopener"><span>Buy Me a Coffee</span><span class="chev">&rsaquo;</span></a>'
         if support_url
         else ""
     )
@@ -394,379 +389,209 @@ def build_web_depiction_html(site_cfg, pkg_id, meta, live_info):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(meta['name'])} - {html.escape(site_cfg['origin'])} Repo</title>
+<title>{html.escape(meta['name'])} - {html.escape(site_cfg['origin'])}</title>
 <link rel="icon" type="image/png" href="{site_url}/{meta['icon'].lstrip('/')}">
 <style>
 :root {{
   color-scheme: light dark;
-  --accent: {meta['tint']};
-  --accent-text: color-mix(in srgb, var(--accent) 70%, #000000);
-  --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
-  --accent-border: color-mix(in srgb, var(--accent) 30%, transparent);
-  --bg: #f3f4f6;
+  --bg: #f2f2f7;
   --surface: #ffffff;
-  --surface-subtle: #f8f9fb;
-  --text: #111318;
-  --muted: #525866;
-  --border: rgba(17, 19, 24, 0.10);
-  --border-strong: rgba(17, 19, 24, 0.16);
-  --shadow: 0 1px 2px rgba(17, 19, 24, 0.05), 0 8px 24px rgba(17, 19, 24, 0.04);
+  --text: #000000;
+  --muted: #6e6e73;
+  --sep: rgba(60, 60, 67, 0.22);
+  --link: #007aff;
+  --code-bg: rgba(118, 118, 128, 0.12);
 }}
 @media (prefers-color-scheme: dark) {{
   :root {{
-    --accent-text: color-mix(in srgb, var(--accent) 88%, #ffffff);
-    --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
-    --accent-border: color-mix(in srgb, var(--accent) 36%, transparent);
-    --bg: #0a0b0e;
-    --surface: #13151a;
-    --surface-subtle: #191c23;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --border: rgba(255, 255, 255, 0.09);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.28);
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --text: #ffffff;
+    --muted: #8e8e93;
+    --sep: rgba(84, 84, 88, 0.55);
+    --link: #0a84ff;
+    --code-bg: rgba(118, 118, 128, 0.24);
   }}
 }}
 * {{ box-sizing: border-box; }}
 body {{
   margin: 0;
-  padding: 20px 16px 56px;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  padding: 16px 16px 48px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.48;
   -webkit-font-smoothing: antialiased;
 }}
-main {{ max-width: 780px; margin: 0 auto; }}
-.topbar {{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+main {{ max-width: 640px; margin: 0 auto; }}
+a {{ color: var(--link); text-decoration: none; }}
+a:hover {{ text-decoration: underline; }}
+.back {{
+  display: inline-block;
+  font-size: 15px;
   margin-bottom: 14px;
 }}
-.back {{
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--muted);
-  text-decoration: none;
-  padding: 6px 10px;
-  margin-left: -10px;
-  border-radius: 8px;
-  transition: color 0.15s ease, background 0.15s ease;
-}}
-.back:hover {{ color: var(--text); background: var(--border); }}
-.hero-card {{
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  margin-bottom: 16px;
-}}
-.banner-wrap {{
-  width: 100%;
-  aspect-ratio: 5 / 2;
-  background: #0b0c10;
-  border-bottom: 1px solid var(--border);
-  overflow: hidden;
-}}
-.banner-wrap img {{
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}}
-.hero-body {{
+.pkg-header {{
   display: flex;
-  gap: 16px;
+  gap: 14px;
   align-items: center;
-  padding: 18px 20px;
+  margin-bottom: 20px;
 }}
-.hero-icon {{
-  width: 68px;
-  height: 68px;
-  border-radius: 16px;
+.pkg-header img {{
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
   flex-shrink: 0;
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  border: 0.5px solid var(--sep);
 }}
-.hero-copy {{ min-width: 0; }}
-.hero-copy h1 {{
+.pkg-header h1 {{
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 22px;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }}
-.hero-copy p {{
-  margin: 4px 0 0;
+.pkg-header .tagline {{
+  margin: 2px 0 0;
   color: var(--muted);
-  font-size: 0.94rem;
+  font-size: 14px;
 }}
-.pills {{
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}}
-.pill {{
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.76rem;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 999px;
+.pkg-header .submeta {{
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  border: 1px solid var(--accent-border);
 }}
-.pill.arch {{
+.mono {{
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.73rem;
-  font-weight: 600;
-  background: var(--surface-subtle);
-  color: var(--muted);
-  border-color: var(--border-strong);
+  font-size: 0.92em;
 }}
-.card {{
+.sec-label {{
+  margin: 20px 0 7px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}}
+.group {{
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 18px 20px;
-  margin-bottom: 14px;
-  box-shadow: var(--shadow);
+  border-radius: 10px;
+  overflow: hidden;
 }}
-.section-head {{
+.group.pad {{ padding: 14px 16px; }}
+.group p {{ margin: 0 0 10px; }}
+.group p:last-child {{ margin-bottom: 0; }}
+.group h3 {{ margin: 12px 0 6px; font-size: 15px; }}
+.group h4 {{ margin: 10px 0 4px; font-size: 14px; color: var(--muted); }}
+.group ul {{ margin: 8px 0 0; padding-left: 18px; }}
+.group li {{ margin-bottom: 6px; }}
+.group li:last-child {{ margin-bottom: 0; }}
+.kv {{ width: 100%; border-collapse: collapse; font-size: 14.5px; }}
+.kv tr + tr td {{ border-top: 0.5px solid var(--sep); }}
+.kv td {{ padding: 11px 16px; vertical-align: top; }}
+.kv td:first-child {{ color: var(--muted); width: 34%; padding-right: 10px; }}
+.kv td:last-child {{ text-align: right; word-break: break-word; }}
+.row-link {{
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  padding: 11px 16px;
+  color: var(--link);
+  font-size: 15px;
 }}
-.card h2 {{
-  margin: 0 0 12px;
-  font-size: 1.02rem;
-  letter-spacing: -0.01em;
-}}
-.section-head h2 {{ margin: 0; }}
-.section-meta {{
-  font-size: 0.8rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}}
-.card h3 {{ margin: 14px 0 6px; font-size: 0.96rem; }}
-.card h4 {{ margin: 12px 0 6px; font-size: 0.9rem; color: var(--muted); }}
-.card p {{ margin: 0 0 10px; font-size: 0.94rem; }}
-.card p:last-child {{ margin-bottom: 0; }}
-.card ul {{
-  margin: 8px 0 0;
-  padding-left: 18px;
-}}
-.card li {{
-  margin-bottom: 7px;
-  font-size: 0.93rem;
-}}
-.card li::marker {{ color: var(--accent-text); }}
-.card li:last-child {{ margin-bottom: 0; }}
-.meta {{
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.91rem;
-}}
-.meta td {{
-  padding: 9px 0;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}}
-.meta tr:last-child td {{ border-bottom: none; padding-bottom: 0; }}
-.meta tr:first-child td {{ padding-top: 0; }}
-.meta td:first-child {{ color: var(--muted); width: 34%; padding-right: 12px; }}
-.meta td:last-child {{ text-align: right; font-weight: 500; word-break: break-word; }}
+.row-link + .row-link {{ border-top: 0.5px solid var(--sep); }}
+.row-link:hover {{ text-decoration: none; background: var(--code-bg); }}
+.chev {{ color: var(--muted); font-size: 18px; line-height: 1; opacity: 0.65; }}
 .shots {{
   display: flex;
-  gap: 12px;
+  gap: 10px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 6px;
   -webkit-overflow-scrolling: touch;
 }}
-.shot {{
-  margin: 0;
-  flex: 0 0 auto;
-  width: 188px;
-  scroll-snap-align: start;
-}}
-.shot-link {{
-  display: block;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-subtle);
-  transition: transform 0.16s ease, border-color 0.16s ease;
-}}
-.shot-link:hover {{
-  transform: translateY(-2px);
-  border-color: var(--accent-border);
-}}
+.shot {{ margin: 0; flex: 0 0 auto; width: 170px; }}
 .shot img {{
-  width: 100%;
+  width: 170px;
   height: auto;
+  border-radius: 8px;
+  border: 0.5px solid var(--sep);
   display: block;
 }}
 .shot figcaption {{
-  font-size: 0.79rem;
+  font-size: 12px;
   color: var(--muted);
-  margin-top: 7px;
+  margin-top: 5px;
   text-align: center;
-  line-height: 1.3;
 }}
-.actions {{
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 18px;
-}}
-.btn {{
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.9rem;
-  padding: 10px 16px;
-  border-radius: 11px;
-  background: #181a20;
-  color: #ffffff;
-  border: 1px solid transparent;
-  transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
-}}
-@media (prefers-color-scheme: dark) {{
-  .btn {{
-    background: #f3f4f6;
-    color: #0b0c10;
-  }}
-}}
-.btn:hover {{ opacity: 0.9; transform: translateY(-1px); }}
-.btn.secondary {{
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--border-strong);
-}}
-.btn.secondary:hover {{ background: var(--surface-subtle); opacity: 1; }}
 code {{
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85em;
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--code-bg);
 }}
-a {{ color: var(--accent-text); }}
 dialog.lightbox {{
   padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
+  border: 0.5px solid var(--sep);
+  border-radius: 12px;
   background: var(--surface);
   color: var(--text);
-  max-width: min(92vw, 520px);
+  max-width: min(94vw, 500px);
   max-height: 90vh;
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
 }}
-dialog.lightbox::backdrop {{
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(4px);
-}}
+dialog.lightbox::backdrop {{ background: rgba(0, 0, 0, 0.65); }}
 .lb-head {{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.88rem;
+  border-bottom: 0.5px solid var(--sep);
+  font-size: 14px;
   font-weight: 600;
 }}
 .lb-close {{
-  border: 1px solid var(--border-strong);
-  background: var(--surface-subtle);
-  color: var(--text);
-  border-radius: 8px;
-  padding: 4px 10px;
-  font-size: 0.82rem;
-  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: var(--link);
+  font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
 }}
-.lb-body {{
-  padding: 12px;
-  overflow: auto;
-  max-height: calc(90vh - 52px);
-  text-align: center;
-}}
-.lb-body img {{
-  max-width: 100%;
-  height: auto;
-  border-radius: 10px;
-  display: block;
-  margin: 0 auto;
-}}
-@media (max-width: 560px) {{
-  body {{ padding: 14px 12px 44px; }}
-  .hero-body {{ padding: 16px; gap: 14px; align-items: flex-start; }}
-  .hero-icon {{ width: 58px; height: 58px; border-radius: 14px; }}
-  .hero-copy h1 {{ font-size: 1.32rem; }}
-  .card {{ padding: 16px; }}
-  .shot {{ width: 164px; }}
-  .actions .btn {{ flex: 1 1 auto; }}
-}}
+.lb-body {{ padding: 12px; overflow: auto; max-height: calc(90vh - 46px); text-align: center; }}
+.lb-body img {{ max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 0 auto; }}
 </style>
 </head>
 <body>
 <main>
-  <nav class="topbar">
-    <a class="back" href="{site_url}/">&larr; {html.escape(site_cfg['origin'])} APT Repository</a>
-  </nav>
+  <a class="back" href="{site_url}/">&lsaquo; {html.escape(site_cfg['origin'])}</a>
 
-  <header class="hero-card">
-    <div class="banner-wrap">
-      <img src="{site_url}/{meta['banner'].lstrip('/')}" alt="{html.escape(meta['name'])} banner">
-    </div>
-    <div class="hero-body">
-      <img class="hero-icon" src="{site_url}/{meta['icon'].lstrip('/')}" alt="{html.escape(meta['name'])} icon">
-      <div class="hero-copy">
-        <h1>{html.escape(meta['name'])}</h1>
-        <p>{html.escape(meta['tagline'])}</p>
-        <div class="pills">
-          <span class="pill">v{version}</span>
-          {arch_badges}
-        </div>
-      </div>
+  <header class="pkg-header">
+    <img src="{site_url}/{meta['icon'].lstrip('/')}" alt="{html.escape(meta['name'])} icon">
+    <div>
+      <h1>{html.escape(meta['name'])}</h1>
+      <p class="tagline">{html.escape(meta['tagline'])}</p>
+      <p class="submeta">v{version} &middot; {arch_list}</p>
     </div>
   </header>
 
-  <section class="card">
-    <h2>Overview</h2>
+  <h2 class="sec-label">Overview</h2>
+  <section class="group pad">
     <p>{html.escape(meta['summary'])}</p>
     <ul>{highlights_html}</ul>
   </section>
 
   {shots_html}
 
-  <section class="card">
-    <div class="section-head">
-      <h2>Latest Release Notes</h2>
-      <span class="section-meta">{html.escape(release_meta)}</span>
-    </div>
+  <h2 class="sec-label">{html.escape(release_heading)}</h2>
+  <section class="group pad">
     {notes_html}
   </section>
 
-  <section class="card">
-    <h2>Information</h2>
-    <table class="meta">
+  <h2 class="sec-label">Information</h2>
+  <section class="group">
+    <table class="kv">
       <tr><td>Package ID</td><td><code>{html.escape(pkg_id)}</code></td></tr>
       <tr><td>Version</td><td>{version}</td></tr>
       <tr><td>Architectures</td><td>{html.escape(arch_str)}</td></tr>
@@ -776,16 +601,17 @@ dialog.lightbox::backdrop {{
     </table>
   </section>
 
-  <div class="actions">
-    <a class="btn" href="{html.escape(repo_url)}" target="_blank" rel="noopener">GitHub Repository</a>
-    <a class="btn secondary" href="{html.escape(repo_url)}/releases" target="_blank" rel="noopener">All Releases</a>
-    {support_btn}
-  </div>
+  <h2 class="sec-label">Links</h2>
+  <section class="group">
+    <a class="row-link" href="{html.escape(repo_url)}" target="_blank" rel="noopener"><span>GitHub Repository</span><span class="chev">&rsaquo;</span></a>
+    <a class="row-link" href="{html.escape(repo_url)}/releases" target="_blank" rel="noopener"><span>All Releases</span><span class="chev">&rsaquo;</span></a>
+    {support_row}
+  </section>
 </main>
 <dialog class="lightbox" id="shot-lightbox">
   <div class="lb-head">
     <span id="lb-caption"></span>
-    <button class="lb-close" type="button" id="lb-close">Close</button>
+    <button class="lb-close" type="button" id="lb-close">Done</button>
   </div>
   <div class="lb-body">
     <img id="lb-img" src="" alt="">
@@ -797,17 +623,16 @@ dialog.lightbox::backdrop {{
   if (!dlg || typeof dlg.showModal !== "function") return;
   var lbImg = document.getElementById("lb-img");
   var lbCap = document.getElementById("lb-caption");
-  var closeBtn = document.getElementById("lb-close");
   document.querySelectorAll(".shot-link").forEach(function(link) {{
     link.addEventListener("click", function(e) {{
       e.preventDefault();
       lbImg.src = link.getAttribute("href");
       lbImg.alt = link.getAttribute("data-caption") || "";
-      lbCap.textContent = link.getAttribute("data-caption") || "Preview";
+      lbCap.textContent = link.getAttribute("data-caption") || "";
       dlg.showModal();
     }});
   }});
-  closeBtn.addEventListener("click", function() {{ dlg.close(); }});
+  document.getElementById("lb-close").addEventListener("click", function() {{ dlg.close(); }});
   dlg.addEventListener("click", function(e) {{ if (e.target === dlg) dlg.close(); }});
 }})();
 </script>
@@ -824,444 +649,262 @@ def build_index_html(site_cfg, packages_meta, live_packages):
     cydia_share_host = "cydia.saurik.com"
     cydia_url = "cydia://url/https://" + cydia_share_host + "/api/share#?source=" + repo_url_slash
 
-    cards = []
-    pkg_count = 0
+    rows = []
     for pkg_id, meta in packages_meta.items():
         if pkg_id not in live_packages:
             continue
-        pkg_count += 1
         info = live_packages[pkg_id]
-        arch_pills = "".join(
-            f'<span class="pill arch" title="{html.escape(arch_label(a))}">{html.escape(a)}</span>'
-            for a in sorted(info["archs"])
-        )
-        cards.append(f"""
-      <article class="pkg" style="--accent:{meta['tint']}">
-        <div class="pkg-top-bar"></div>
-        <div class="pkg-inner">
-          <div class="pkg-head">
-            <img src="{meta['icon'].lstrip('/')}" alt="{html.escape(meta['name'])} icon">
-            <div class="pkg-title-wrap">
-              <h3><a href="depictions/web/{html.escape(pkg_id)}.html">{html.escape(meta['name'])}</a></h3>
-              <div class="pills">
-                <span class="pill ver">v{html.escape(info['version'])}</span>
-                {arch_pills}
-              </div>
-            </div>
+        arch_txt = " &middot; ".join(html.escape(a) for a in sorted(info["archs"]))
+        rows.append(f"""
+      <a class="pkg-row" href="depictions/web/{html.escape(pkg_id)}.html">
+        <img src="{meta['icon'].lstrip('/')}" alt="{html.escape(meta['name'])} icon">
+        <div class="pkg-info">
+          <div class="pkg-top">
+            <span class="pkg-name">{html.escape(meta['name'])}</span>
+            <span class="pkg-ver">{html.escape(info['version'])}</span>
           </div>
-          <p class="pkg-desc">{html.escape(meta['tagline'])}</p>
-          <div class="pkg-meta">{html.escape(meta['compatibility'])}</div>
-          <div class="pkg-links">
-            <a class="pkg-detail-btn" href="depictions/web/{html.escape(pkg_id)}.html">Details</a>
-            <a href="https://github.com/{html.escape(meta['repo'])}" target="_blank" rel="noopener">GitHub</a>
-            <a href="https://github.com/{html.escape(meta['repo'])}/releases" target="_blank" rel="noopener">Releases</a>
-          </div>
+          <div class="pkg-tag">{html.escape(meta['tagline'])}</div>
+          <div class="pkg-arch">{arch_txt}</div>
         </div>
-      </article>""")
+        <span class="chev">&rsaquo;</span>
+      </a>""")
 
-    cards_html = "\n".join(cards)
+    rows_html = "\n".join(rows)
     support_url = site_cfg.get("support_url", "")
-    support_html = (
-        f'<footer class="footer-note">'
-        f'<a href="{html.escape(support_url)}" target="_blank" rel="noopener">Buy Me a Coffee</a>'
-        f'<span class="dot">&middot;</span>'
-        f'<a href="https://github.com/teebee1337" target="_blank" rel="noopener">github.com/teebee1337</a>'
-        f'</footer>'
-        if support_url
-        else ""
-    )
+    footer_links = [
+        f'<a href="https://github.com/teebee1337" target="_blank" rel="noopener">GitHub</a>'
+    ]
+    if support_url:
+        footer_links.insert(0, f'<a href="{html.escape(support_url)}" target="_blank" rel="noopener">Buy Me a Coffee</a>')
+    footer_html = f'<footer class="footer">{" &middot; ".join(footer_links)}</footer>'
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(site_cfg['origin'])} APT Repository</title>
+<title>{html.escape(site_cfg['origin'])} Repo</title>
 <link rel="icon" type="image/png" href="CydiaIcon.png">
 <style>
 :root {{
   color-scheme: light dark;
-  --bg: #f3f4f6;
+  --bg: #f2f2f7;
   --surface: #ffffff;
-  --surface-subtle: #f8f9fb;
-  --text: #111318;
-  --muted: #525866;
-  --border: rgba(17, 19, 24, 0.10);
-  --border-strong: rgba(17, 19, 24, 0.16);
-  --shadow: 0 1px 2px rgba(17, 19, 24, 0.05), 0 8px 24px rgba(17, 19, 24, 0.04);
-  --btn-dark: #181a20;
-  --btn-dark-hover: #262933;
-  --sileo: #2c2f3a;
-  --zebra: #2563eb;
-  --cydia: #92400e;
+  --text: #000000;
+  --muted: #6e6e73;
+  --sep: rgba(60, 60, 67, 0.22);
+  --link: #007aff;
+  --hover: rgba(118, 118, 128, 0.10);
 }}
 @media (prefers-color-scheme: dark) {{
   :root {{
-    --bg: #0a0b0e;
-    --surface: #13151a;
-    --surface-subtle: #191c23;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --border: rgba(255, 255, 255, 0.09);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.28);
-    --btn-dark: #f3f4f6;
-    --btn-dark-hover: #e5e7eb;
-    --sileo: #2b303d;
-    --zebra: #2563eb;
-    --cydia: #9a4a16;
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --text: #ffffff;
+    --muted: #8e8e93;
+    --sep: rgba(84, 84, 88, 0.55);
+    --link: #0a84ff;
+    --hover: rgba(118, 118, 128, 0.20);
   }}
 }}
 * {{ box-sizing: border-box; }}
 body {{
   margin: 0;
-  padding: 32px 16px 56px;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  padding: 24px 16px 48px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }}
-main {{ max-width: 860px; margin: 0 auto; }}
-.repo-header {{
+main {{ max-width: 640px; margin: 0 auto; }}
+.repo-head {{
   display: flex;
-  gap: 18px;
+  gap: 14px;
   align-items: center;
   margin-bottom: 22px;
 }}
-.repo-header img {{
-  width: 76px;
-  height: 76px;
-  border-radius: 18px;
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+.repo-head img {{
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  border: 0.5px solid var(--sep);
   flex-shrink: 0;
 }}
-.eyebrow {{
-  display: inline-block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 3px;
-}}
-.repo-header h1 {{
+.repo-head h1 {{
   margin: 0;
-  font-size: 1.75rem;
-  letter-spacing: -0.025em;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }}
-.repo-header p {{
-  margin: 5px 0 0;
+.repo-head p {{
+  margin: 3px 0 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 14px;
 }}
-.add-box {{
+.sec-label {{
+  margin: 22px 0 7px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}}
+.group {{
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 18px;
-  margin-bottom: 28px;
-  box-shadow: var(--shadow);
+  border-radius: 10px;
+  overflow: hidden;
 }}
 .url-row {{
   display: flex;
-  gap: 8px;
-  align-items: stretch;
-  margin-bottom: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
 }}
 .url-row code {{
-  flex: 1;
-  min-width: 0;
-  padding: 11px 13px;
-  border-radius: 11px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.89rem;
+  font-size: 13.5px;
   color: var(--text);
   overflow-x: auto;
   white-space: nowrap;
 }}
 .copy-btn {{
-  padding: 0 16px;
-  border-radius: 11px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 600;
-  font-size: 0.88rem;
+  border: none;
+  background: transparent;
+  color: var(--link);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 2px 4px;
   cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  flex-shrink: 0;
 }}
-.copy-btn:hover {{ background: var(--surface-subtle); }}
-.copy-btn.copied {{
-  background: #16a34a;
-  border-color: #16a34a;
-  color: #ffffff;
-}}
-.managers {{
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}}
-.mgr {{
-  display: inline-flex;
+.copy-btn:hover {{ text-decoration: underline; }}
+.row-link {{
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: space-between;
+  padding: 11px 16px;
+  color: var(--link);
   text-decoration: none;
-  font-weight: 600;
-  font-size: 0.92rem;
-  padding: 11px 14px;
-  border-radius: 11px;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  transition: transform 0.15s ease, filter 0.15s ease;
+  font-size: 15px;
+  border-top: 0.5px solid var(--sep);
 }}
-.mgr:hover {{ transform: translateY(-1px); filter: brightness(1.08); }}
-.mgr svg {{ width: 16px; height: 16px; flex-shrink: 0; }}
-.mgr.sileo {{ background: var(--sileo); }}
-.mgr.zebra {{ background: var(--zebra); }}
-.mgr.cydia {{ background: var(--cydia); }}
-.section-bar {{
+.row-link:hover {{ background: var(--hover); }}
+.chev {{
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1;
+  opacity: 0.6;
+  flex-shrink: 0;
+}}
+.pkg-row {{
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 16px;
+  color: inherit;
+  text-decoration: none;
+}}
+.pkg-row + .pkg-row {{ border-top: 0.5px solid var(--sep); }}
+.pkg-row:hover {{ background: var(--hover); }}
+.pkg-row img {{
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  border: 0.5px solid var(--sep);
+  flex-shrink: 0;
+}}
+.pkg-info {{ min-width: 0; flex: 1; }}
+.pkg-top {{
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 14px;
+  gap: 8px;
 }}
-.section-bar h2 {{
-  margin: 0;
-  font-size: 1.15rem;
-  letter-spacing: -0.015em;
+.pkg-name {{
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text);
 }}
-.section-count {{
-  font-size: 0.84rem;
+.pkg-ver {{
+  font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-}}
-.grid {{
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}}
-.pkg {{
-  --accent-text: color-mix(in srgb, var(--accent) 70%, #000000);
-  --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
-  --accent-border: color-mix(in srgb, var(--accent) 30%, transparent);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  box-shadow: var(--shadow);
-  transition: border-color 0.16s ease, transform 0.16s ease;
-}}
-@media (prefers-color-scheme: dark) {{
-  .pkg {{
-    --accent-text: color-mix(in srgb, var(--accent) 88%, #ffffff);
-    --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
-    --accent-border: color-mix(in srgb, var(--accent) 36%, transparent);
-  }}
-}}
-.pkg:hover {{
-  border-color: var(--accent-border);
-  transform: translateY(-1px);
-}}
-.pkg-top-bar {{
-  height: 3px;
-  background: var(--accent);
-  opacity: 0.85;
-}}
-.pkg-inner {{
-  padding: 16px 18px 17px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}}
-.pkg-head {{
-  display: flex;
-  gap: 13px;
-  align-items: flex-start;
-  margin-bottom: 11px;
-}}
-.pkg-head img {{
-  width: 54px;
-  height: 54px;
-  border-radius: 13px;
-  border: 1px solid var(--border-strong);
   flex-shrink: 0;
 }}
-.pkg-title-wrap {{ min-width: 0; flex: 1; }}
-.pkg-head h3 {{
-  margin: 0;
-  font-size: 1.08rem;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
+.pkg-tag {{
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 1px;
 }}
-.pkg-head h3 a {{
-  color: var(--text);
-  text-decoration: none;
-}}
-.pkg-head h3 a:hover {{ text-decoration: underline; }}
-.pills {{
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 6px;
-}}
-.pill {{
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-variant-numeric: tabular-nums;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  border: 1px solid var(--accent-border);
-}}
-.pill.arch {{
+.pkg-arch {{
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.7rem;
-  background: var(--surface-subtle);
+  font-size: 11.5px;
   color: var(--muted);
-  border-color: var(--border-strong);
+  opacity: 0.8;
+  margin-top: 3px;
 }}
-.pkg-desc {{
-  margin: 0 0 10px;
-  color: var(--muted);
-  font-size: 0.91rem;
-  line-height: 1.48;
-  flex: 1;
-}}
-.pkg-meta {{
-  font-size: 0.79rem;
-  color: var(--muted);
-  margin-bottom: 12px;
-  opacity: 0.88;
-}}
-.pkg-links {{
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  font-size: 0.86rem;
-  font-weight: 600;
-}}
-.pkg-links a {{
-  color: var(--muted);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}}
-.pkg-links a:hover {{ color: var(--text); }}
-.pkg-links a.pkg-detail-btn {{
-  color: var(--accent-text);
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-}}
-.pkg-links a.pkg-detail-btn:hover {{
-  filter: brightness(1.06);
-}}
-.footer-note {{
-  margin-top: 32px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
+.footer {{
+  margin-top: 28px;
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 13px;
   color: var(--muted);
 }}
-.footer-note a {{
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 500;
-}}
-.footer-note a:hover {{ color: var(--text); text-decoration: underline; }}
-.footer-note .dot {{ margin: 0 8px; opacity: 0.5; }}
-@media (max-width: 680px) {{
-  body {{ padding: 20px 12px 44px; }}
-  .repo-header {{ gap: 14px; align-items: flex-start; }}
-  .repo-header img {{ width: 64px; height: 64px; border-radius: 15px; }}
-  .repo-header h1 {{ font-size: 1.45rem; }}
-  .managers {{ grid-template-columns: 1fr; }}
-  .grid {{ grid-template-columns: 1fr; }}
-}}
+.footer a {{ color: var(--muted); text-decoration: none; }}
+.footer a:hover {{ text-decoration: underline; }}
 </style>
 </head>
 <body>
 <main>
-  <header class="repo-header">
+  <header class="repo-head">
     <img src="CydiaIcon.png" alt="Repo icon">
     <div>
-      <span class="eyebrow">APT Repository</span>
       <h1>{html.escape(site_cfg['origin'])}</h1>
       <p>{html.escape(site_cfg['description'])}</p>
     </div>
   </header>
 
-  <section class="add-box" aria-label="Add repository">
+  <h2 class="sec-label">Add Source</h2>
+  <section class="group">
     <div class="url-row">
       <code id="repo-url">{html.escape(repo_url_slash)}</code>
-      <button class="copy-btn" type="button" onclick="copyRepoUrl(this)">Copy URL</button>
+      <button class="copy-btn" type="button" onclick="copyRepoUrl(this)">Copy</button>
     </div>
-    <div class="managers">
-      <a class="mgr sileo" href="{html.escape(sileo_url)}">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2.5L16.5 6.25V13.75L10 17.5L3.5 13.75V6.25L10 2.5Z"/><path d="M10 10L16.5 6.25M10 10V17.5M10 10L3.5 6.25"/></svg>
-        Add to Sileo
-      </a>
-      <a class="mgr zebra" href="{html.escape(zebra_url)}">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5H16L4 14.5H16"/></svg>
-        Add to Zebra
-      </a>
-      <a class="mgr cydia" href="{html.escape(cydia_url)}">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="4.5" width="13" height="11" rx="2"/><path d="M3.5 8.5H16.5M8.5 4.5V8.5"/></svg>
-        Add to Cydia
-      </a>
-    </div>
+    <a class="row-link" href="{html.escape(sileo_url)}"><span>Add to Sileo</span><span class="chev">&rsaquo;</span></a>
+    <a class="row-link" href="{html.escape(zebra_url)}"><span>Add to Zebra</span><span class="chev">&rsaquo;</span></a>
+    <a class="row-link" href="{html.escape(cydia_url)}"><span>Add to Cydia</span><span class="chev">&rsaquo;</span></a>
   </section>
 
-  <div class="section-bar">
-    <h2>Packages</h2>
-    <span class="section-count">{pkg_count} package{"s" if pkg_count != 1 else ""}</span>
-  </div>
-  <section class="grid">{cards_html}
+  <h2 class="sec-label">Packages</h2>
+  <section class="group">{rows_html}
   </section>
 
-  {support_html}
+  {footer_html}
 </main>
 <script>
 function copyRepoUrl(btn) {{
   var text = document.getElementById("repo-url").textContent;
-  function markCopied() {{
+  function done() {{
     btn.textContent = "Copied";
-    btn.classList.add("copied");
-    setTimeout(function() {{
-      btn.textContent = "Copy URL";
-      btn.classList.remove("copied");
-    }}, 1600);
+    setTimeout(function() {{ btn.textContent = "Copy"; }}, 1500);
   }}
   if (navigator.clipboard && navigator.clipboard.writeText) {{
-    navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
   }} else {{
-    fallbackCopy();
+    fallback();
   }}
-  function fallbackCopy() {{
+  function fallback() {{
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.style.position = "fixed";
     ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try {{ document.execCommand("copy"); markCopied(); }} catch (e) {{}}
+    try {{ document.execCommand("copy"); done(); }} catch (e) {{}}
     document.body.removeChild(ta);
   }}
 }}
@@ -1269,7 +912,6 @@ function copyRepoUrl(btn) {{
 </body>
 </html>
 """
-
 
 def write_text_lf(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
