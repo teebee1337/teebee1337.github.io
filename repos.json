@@ -7,7 +7,7 @@
     "version": "1.0",
     "codename": "ios",
     "components": "main",
-    "description": "iOS jailbreak tweaks by teebee1337 (WAImmortal, TWImmortal, DimTarsier)",
+    "description": "iOS jailbreak tweaks by teebee1337 (WAImmortal, TWImmortal, DimTarsier, GmailActions)",
     "support_url": "https://buymeacoffee.com/turkbro"
   },
   "sources": [
@@ -28,6 +28,12 @@
       "repo": "teebee1337/DimTarsier",
       "packages": [
         "com.tb.dimtarsier"
+      ]
+    },
+    {
+      "repo": "teebee1337/GmailActions",
+      "packages": [
+        "com.tb.gmailactions"
       ]
     }
   ],
@@ -131,6 +137,24 @@
         "Hardware CABackdropLayer Warm, Amber and Deep Red color filters layered beneath optional extra dimming.",
         "Control Center toggle with long-press Extra Dimming slider, Color Filter and customizable Mesh cycle buttons.",
         "Auto-triggers for brightness threshold, night schedule, Reduce White Point, Night Shift, per-app rules, shake-to-disable and clean screenshots."
+      ],
+      "screenshots": []
+    },
+    "com.tb.gmailactions": {
+      "name": "GmailActions",
+      "tagline": "Quick notification actions for Gmail",
+      "tint": "#F26050",
+      "repo": "teebee1337/GmailActions",
+      "compatibility": "iOS 15.0+ (rootless)",
+      "license": "MIT",
+      "icon": "assets/icons/com.tb.gmailactions.png",
+      "banner": "assets/banners/com.tb.gmailactions.png",
+      "summary": "Adds configurable quick actions to notifications from the official Gmail app on supported versions of Gmail for rootless iOS 15+. Mark messages as read, mark them as read and archive or delete them, and choose which stock buttons appear.",
+      "highlights": [
+        "Mark as Read, plus combined Mark as Read & Archive and Mark as Read & Delete actions.",
+        "Choose the available Archive, Trash, Reply and Reply All buttons in Settings.",
+        "Combined actions perform the secondary operation only when the originating notification is identified unambiguously.",
+        "Changes apply without respringing; reopen Gmail if its notification actions have not refreshed."
       ],
       "screenshots": []
     }

@@ -8,6 +8,7 @@ Static APT repository for **Sileo**, **Zebra**, and **Cydia**, hosted on GitHub 
 - **WAImmortal Lite** (`com.turkbro.waimmortal.lite`) — rootless (`iphoneos-arm64`) & rootful (`iphoneos-arm`)
 - **TWImmortal** (`com.turkbro.twimmortal`) — rootless (`iphoneos-arm64`) & rootful (`iphoneos-arm`)
 - **DimTarsier** (`com.tb.dimtarsier`) — rootless (`iphoneos-arm64`) & rootful (`iphoneos-arm`)
+- **GmailActions** (`com.tb.gmailactions`) — rootless (`iphoneos-arm64`), iOS 15.0+
 
 ## How Updates Work
 
